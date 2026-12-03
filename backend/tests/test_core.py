@@ -16,7 +16,9 @@ from app import auth, crypto  # noqa: E402
 from app.config import RECORDER_SECRET  # noqa: E402
 from app.models import Camera  # noqa: E402
 from app.routers import streams  # noqa: E402
-from app.services import cleanup, onvif_discovery  # noqa: E402
+import asyncio  # noqa: E402
+
+from app.services import cleanup, onvif_discovery, scan  # noqa: E402
 
 
 def denied(body: dict) -> bool:
@@ -71,6 +73,37 @@ def test_cleanup_removes_only_expired():
     os.utime(recent, (time.time() - 3600,) * 2)
     assert cleanup.run(root, retention_days=7, min_free_gb=0) == 1
     assert not old.exists() and recent.exists()
+
+
+def test_scan_rtsp_url_escapes():
+    assert scan._rtsp("10.0.0.5", "a@b", "p:/@ss", "/s") == "rtsp://a%40b:p%3A%2F%40ss@10.0.0.5:554/s"
+    assert scan._rtsp("10.0.0.5", "", "", "/") == "rtsp://10.0.0.5:554/"
+
+
+def test_scan_rejects_public_and_oversized():
+    for bad in ("8.8.8.0/24", "10.0.0.0/8"):
+        try:
+            asyncio.run(scan.scan(cidr=bad))
+            assert False, f"deveria recusar {bad}"
+        except ValueError:
+            pass
+
+
+def test_find_login_stops_on_auth(monkeypatch=None):
+    # Senha errada (auth) corta os outros caminhos; só a combinação certa devolve o login.
+    calls = []
+
+    def fake_probe(url):
+        calls.append(url)
+        if "boa" in url and "realmonitor" in url:
+            return "ok"
+        return "auth" if "ruim" in url else "fail"
+
+    scan._probe = fake_probe
+    assert scan.find_login("10.0.0.9", [("x", "ruim"), ("x", "boa")]) == {
+        "username": "x", "password": "boa", "rtsp_path": "/cam/realmonitor?channel=1&subtype=0"
+    }
+    assert sum("ruim" in c for c in calls) == 1  # parou no primeiro "auth"
 
 
 if __name__ == "__main__":

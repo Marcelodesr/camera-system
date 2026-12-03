@@ -58,6 +58,11 @@
     </div>
     <p id="form-error" class="error" role="alert"></p>
   </form>
+
+  <h3>Varrer a rede</h3>
+  <p class="hint">Procura câmeras pela porta RTSP e tenta entrar com o usuário/senha acima e com os padrões de fábrica. Rode só na sua própria rede.</p>
+  <label>Faixa (CIDR) <input id="scan-cidr" placeholder="vazio = detectar; no Docker: 192.168.15.0/24"></label>
+  <button type="button" id="scan-btn">Varrer rede</button>
   <ul id="discovered"></ul>
   <button id="close-manage" class="close">Fechar</button>
 </dialog>

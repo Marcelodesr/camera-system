@@ -18,6 +18,18 @@ class CameraIn(BaseModel):
     record: bool = False
 
 
+class CredIn(BaseModel):
+    username: str = Field(max_length=100)
+    password: str = Field(default="", max_length=200)
+
+
+class ScanIn(BaseModel):
+    # Vazio = detectar as faixas /24 do próprio host. No Docker, informe o CIDR da LAN.
+    cidr: str | None = Field(default=None, max_length=64)
+    credentials: list[CredIn] = Field(default_factory=list, max_length=10)
+    include_defaults: bool = True
+
+
 class CameraOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

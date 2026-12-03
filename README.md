@@ -17,6 +17,15 @@ docker compose up -d
 
 Abra `http://localhost:8000`.
 
+## Varredura da rede
+
+No painel, em **Gerenciar → Varrer a rede**, o sistema procura câmeras pela porta RTSP (554) em cada IP da faixa e tenta entrar com o usuário/senha do formulário e com os padrões de fábrica mais comuns; quando entra, já descobre o caminho RTSP. Só varre faixas privadas e recusa mais de 1024 hosts (`/22`).
+
+- **Fora do Docker:** detecta sozinho as faixas `/24` das placas do computador (deixe o campo CIDR vazio).
+- **No Docker:** o container não está na sua Wi-Fi, então informe o CIDR da LAN (ex.: `192.168.15.0/24`); o container alcança a LAN por NAT.
+
+> Testar senhas de fábrica é uma forma leve de teste de credencial. Rode apenas na sua própria rede.
+
 ## Rodar sem Docker (Windows/Mac, ou para descoberta ONVIF)
 
 Requisitos: Python 3.12, FFmpeg no PATH, [MediaMTX](https://github.com/bluenviron/mediamtx/releases).

@@ -245,6 +245,47 @@ $("#discover-btn").addEventListener("click", async (e) => {
   }
 });
 
+$("#scan-btn").addEventListener("click", async (e) => {
+  const list = $("#discovered");
+  e.target.disabled = true;
+  e.target.textContent = "Varrendo…";
+  list.replaceChildren();
+  const creds = [];
+  if (form.elements.username.value || form.elements.password.value) {
+    creds.push({ username: form.elements.username.value, password: form.elements.password.value });
+  }
+  try {
+    const found = await api("POST", "/api/discovery/scan", {
+      cidr: $("#scan-cidr").value.trim() || null,
+      credentials: creds,
+    });
+    if (!found.length) list.textContent = "Nenhuma câmera (porta RTSP) encontrada.";
+    for (const dev of found) {
+      const li = document.createElement("li");
+      const ok = dev.login;
+      li.textContent = ok
+        ? `${dev.ip} — vídeo OK (usuário "${ok.username}")`
+        : `${dev.ip} — porta 554 aberta, login não encontrado`;
+      const use = document.createElement("button");
+      use.textContent = "Usar";
+      use.onclick = () => fillForm({
+        name: dev.ip,
+        host: dev.ip,
+        username: ok ? ok.username : "",
+        password: ok ? ok.password : "",
+        rtsp_path: ok ? ok.rtsp_path : "/",
+      });
+      li.append(" ", use);
+      list.append(li);
+    }
+  } catch (err) {
+    list.textContent = err.message;
+  } finally {
+    e.target.disabled = false;
+    e.target.textContent = "Varrer rede";
+  }
+});
+
 $("#manage-btn").addEventListener("click", () => { fillForm({}); dialog.showModal(); });
 $("#close-manage").addEventListener("click", () => dialog.close());
 dialog.addEventListener("close", renderMosaic);
