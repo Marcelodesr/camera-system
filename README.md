@@ -49,6 +49,6 @@ cd backend && python tests/test_core.py
 
 ## Segurança
 
-- Acesso pensado para a rede local. Para expor na internet, coloque um proxy com HTTPS na frente e troque `webrtcAllowOrigin`/`hlsAllowOrigin` no `mediamtx.yml`.
+- Acesso pensado para a rede local. Para expor na internet, coloque um proxy com HTTPS na frente e troque `webrtcAllowOrigins`/`hlsAllowOrigins` no `mediamtx.yml`.
 - `SECRET_KEY` assina os logins e cifra as senhas das câmeras: se perder, recadastre as senhas.
 - A API do MediaMTX (porta 9997) fica só em `127.0.0.1`.
