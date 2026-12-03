@@ -1,0 +1,80 @@
+"""Rode com: python tests/test_core.py (dentro de backend/)."""
+
+import os
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+os.environ["SECRET_KEY"] = "x" * 40
+os.environ["DATA_DIR"] = tempfile.mkdtemp()
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from fastapi import HTTPException  # noqa: E402
+
+from app import auth, crypto  # noqa: E402
+from app.config import RECORDER_SECRET  # noqa: E402
+from app.models import Camera  # noqa: E402
+from app.routers import streams  # noqa: E402
+from app.services import cleanup, onvif_discovery  # noqa: E402
+
+
+def denied(body: dict) -> bool:
+    try:
+        streams.mediamtx_auth(body)
+        return False
+    except HTTPException:
+        return True
+
+
+def test_crypto_and_passwords():
+    assert crypto.decrypt(crypto.encrypt("s3nh@")) == "s3nh@"
+    hashed = auth.hash_password("correta")
+    assert auth.verify_password("correta", hashed)
+    assert not auth.verify_password("errada", hashed)
+    assert auth.verify_token(auth.create_token("ana")) == "ana"
+    assert auth.verify_token("lixo") is None
+
+
+def test_source_url_escapes_credentials():
+    cam = Camera(id=1, host="192.168.0.10", rtsp_port=554, rtsp_path="/s1",
+                 username="a@b", password_enc=crypto.encrypt("p:/@ss"))
+    assert streams.source_url(cam) == "rtsp://a%40b:p%3A%2F%40ss@192.168.0.10:554/s1"
+
+
+def test_mediamtx_auth():
+    token = auth.create_token("ana")
+    assert not denied({"action": "read", "token": token})
+    assert not denied({"action": "read", "password": token})
+    assert not denied({"action": "read", "query": f"token={token}"})
+    assert not denied({"action": "read", "user": "recorder", "password": RECORDER_SECRET})
+    assert denied({"action": "read"})
+    assert denied({"action": "read", "user": "recorder", "password": "errada"})
+    assert denied({"action": "publish", "token": token})
+
+
+def test_discovery_parse():
+    info = onvif_discovery.parse(
+        "<d:Scopes>onvif://www.onvif.org/name/Cam%20Sala onvif://www.onvif.org/type/video</d:Scopes>"
+        "<d:XAddrs>http://192.168.0.10/onvif/device_service</d:XAddrs>"
+    )
+    assert info == {"name": "Cam Sala", "xaddrs": ["http://192.168.0.10/onvif/device_service"]}
+
+
+def test_cleanup_removes_only_expired():
+    root = Path(tempfile.mkdtemp())
+    old, recent = root / "cam1" / "old.mp4", root / "cam1" / "recent.mp4"
+    old.parent.mkdir()
+    old.touch()
+    recent.touch()
+    os.utime(old, (time.time() - 10 * 86400,) * 2)
+    os.utime(recent, (time.time() - 3600,) * 2)
+    assert cleanup.run(root, retention_days=7, min_free_gb=0) == 1
+    assert not old.exists() and recent.exists()
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("ok", name)

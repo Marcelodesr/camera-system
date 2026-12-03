@@ -1,0 +1,99 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #111;
+  color: #eee;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3 { margin: 0 0 .5rem; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1rem; }
+
+button {
+  background: #333;
+  color: #eee;
+  border: 1px solid #555;
+  border-radius: 4px;
+  padding: .4rem .8rem;
+  cursor: pointer;
+}
+button:hover { background: #444; }
+button.active { background: #0a84ff; border-color: #0a84ff; }
+
+input { padding: .35rem; border: 1px solid #555; border-radius: 4px; background: #222; color: #eee; width: 100%; }
+label { display: block; margin: .4rem 0; font-size: .9rem; }
+label.check { display: flex; gap: .4rem; align-items: center; }
+label.check input { width: auto; }
+.error { color: #ff6b6b; min-height: 1.2em; margin: .4rem 0 0; }
+
+.panel { margin: auto; width: min(320px, 90vw); }
+.panel form { background: #1c1c1c; padding: 1.5rem; border-radius: 8px; }
+.panel button { width: 100%; margin-top: .6rem; }
+
+header {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .5rem 1rem;
+  background: #1c1c1c;
+}
+header h1 { flex: 1; }
+.grid-buttons { display: flex; gap: .2rem; }
+
+.mosaic {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  padding: 2px;
+  background: #000;
+  min-height: 0;
+}
+.grid-1 { grid-template-columns: 1fr; }
+.grid-4 { grid-template-columns: repeat(2, 1fr); }
+.grid-9 { grid-template-columns: repeat(3, 1fr); }
+.grid-16 { grid-template-columns: repeat(4, 1fr); }
+
+.tile { position: relative; background: #000; overflow: hidden; min-height: 0; }
+.tile video { width: 100%; height: 100%; object-fit: contain; }
+.tile .label {
+  position: absolute;
+  top: 4px; left: 4px;
+  background: rgba(0,0,0,.6);
+  padding: 2px 6px;
+  font-size: .8rem;
+  border-radius: 3px;
+}
+.tile .label.offline { color: #ff6b6b; }
+.tile.empty { background: #0a0a0a; }
+.tile .pager {
+  position: absolute;
+  bottom: 4px; right: 4px;
+  background: rgba(0,0,0,.6);
+  padding: 2px 6px;
+  font-size: .8rem;
+  border-radius: 3px;
+}
+
+dialog {
+  background: #1c1c1c;
+  color: #eee;
+  border: 1px solid #444;
+  border-radius: 8px;
+  width: min(640px, 95vw);
+  max-height: 90vh;
+  overflow: auto;
+}
+dialog::backdrop { background: rgba(0,0,0,.6); }
+table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: .9rem; }
+th, td { text-align: left; padding: .3rem; border-bottom: 1px solid #333; }
+td button { padding: .2rem .5rem; margin-right: .2rem; }
+.actions { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .6rem; }
+#discovered { padding-left: 1rem; }
+#discovered button { margin-left: .5rem; }
+.close { margin-top: 1rem; }

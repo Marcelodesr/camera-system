@@ -1,0 +1,31 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: backend/.env
+    environment:
+      DATA_DIR: /data
+      RECORDINGS_DIR: /recordings
+      MEDIAMTX_API: http://mediamtx:9997
+      MEDIAMTX_RTSP: mediamtx:8554
+    volumes:
+      - ./data:/data
+      - ./recordings:/recordings
+    ports:
+      - "8000:8000"
+    # A descoberta ONVIF usa multicast; em Docker ela só funciona com network_mode: host
+    # (Linux). No Windows/Mac rode o backend fora do Docker para descobrir câmeras.
+    restart: unless-stopped
+
+  mediamtx:
+    image: bluenviron/mediamtx:latest
+    volumes:
+      - ./media-server/mediamtx.yml:/mediamtx.yml:ro
+    ports:
+      - "8554:8554"       # RTSP
+      - "8888:8888"       # HLS
+      - "8889:8889"       # WebRTC (WHEP)
+      - "8189:8189/udp"   # WebRTC ICE
+      - "127.0.0.1:9997:9997"  # API: só local
+    restart: unless-stopped

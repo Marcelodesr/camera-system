@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Câmeras</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section id="login" class="panel" hidden>
+  <form id="login-form">
+    <h1>Entrar</h1>
+    <label>Usuário <input name="username" required autocomplete="username"></label>
+    <label>Senha <input name="password" type="password" required autocomplete="current-password"></label>
+    <button>Entrar</button>
+    <p id="login-error" class="error" role="alert"></p>
+  </form>
+</section>
+
+<main id="app" hidden>
+  <header>
+    <h1>Câmeras</h1>
+    <div class="grid-buttons" role="group" aria-label="Mosaico">
+      <button data-grid="1">1</button>
+      <button data-grid="4" class="active">4</button>
+      <button data-grid="9">9</button>
+      <button data-grid="16">16</button>
+    </div>
+    <button id="manage-btn">Gerenciar</button>
+    <button id="logout-btn">Sair</button>
+  </header>
+
+  <div id="mosaic" class="mosaic grid-4"></div>
+</main>
+
+<dialog id="manage">
+  <h2>Câmeras</h2>
+  <table>
+    <thead><tr><th>Nome</th><th>Endereço</th><th>Grava</th><th></th></tr></thead>
+    <tbody id="camera-rows"></tbody>
+  </table>
+
+  <h3 id="form-title">Nova câmera</h3>
+  <form id="camera-form">
+    <input type="hidden" name="id">
+    <label>Nome <input name="name" required maxlength="80"></label>
+    <label>IP ou host <input name="host" required pattern="[A-Za-z0-9.\-]+"></label>
+    <label>Porta RTSP <input name="rtsp_port" type="number" value="554" min="1" max="65535"></label>
+    <label>Caminho RTSP <input name="rtsp_path" value="/" pattern="/\S*"></label>
+    <label>Usuário <input name="username" autocomplete="off"></label>
+    <label>Senha <input name="password" type="password" autocomplete="new-password" placeholder="(em branco: manter)"></label>
+    <label class="check"><input name="record" type="checkbox"> Gravar</label>
+    <div class="actions">
+      <button type="submit">Salvar</button>
+      <button type="button" id="cancel-edit" hidden>Cancelar edição</button>
+      <button type="button" id="discover-btn">Buscar na rede (ONVIF)</button>
+    </div>
+    <p id="form-error" class="error" role="alert"></p>
+  </form>
+  <ul id="discovered"></ul>
+  <button id="close-manage" class="close">Fechar</button>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
